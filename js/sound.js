@@ -21,6 +21,11 @@ function makeSfx(ac) {
   const PENTA = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760];
   return {
     throw() { hiss(0, .2, .12, 'bandpass', 700, 2600, 1); },
+    // 과목마다 다른 공격: 붓이 종이를 쓱, 로켓이 슝 날아와 펑, 번개가 찌지직
+    brush(p = .3) { hiss(0, .2 + p * .15, .32, 'bandpass', 700, 3200, .9); hiss(.1, .22, .2, 'lowpass', 1500, 260); },
+    rocket() { hiss(0, .42, .16, 'bandpass', 420, 2000, .8); tone(0, [[0, 210], [.42, 820]], .42, .1, 'sawtooth', 0, 0, ['lowpass', 1100]); },
+    boom(p = .3) { hiss(0, .05, .4, 'highpass', 1600, 800); tone(0, [[0, 210], [.22, 52]], .26 + p * .2, .45 + p * .4); hiss(.02, .26, .28, 'lowpass', 1700, 180); },
+    zap(p = .3) { for (let i = 0; i < 4 + p * 5; i++) hiss(i * .045, .03, .26 + Math.random() * .14, 'highpass', vary(3600), vary(6800)); tone(0, [[0, 130], [.26, 92]], .26 + p * .2, .24, 'sawtooth', 60, 47, ['bandpass', 1900, 1.4]); },
     // 통! : 딱 소리 + 통통한 몸통 소리. 이어질수록 음이 올라가요
     bonk(combo = 0) {
       const f = PENTA[Math.min(combo, 9)] / 2;

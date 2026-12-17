@@ -5,7 +5,7 @@ const SKIN = {
   hand: [.14, .14],                           // 빼앗은 말이 들어가는 집게손
   spot: {}, stealAt: [290, 560],
   hold: { smug: [['철판', .84, .36], ['볼트', .4, .3]], worn: [['톱니', .74, .42], ['너트', .46, .62]], panic: [] },
-  word: { mid: '와장창!', steal: '내 것이다!' },
+  word: { tap: '찌릿', mid: '와장창!', last: '번쩍!', steal: '내 것이다!' },
   dust: ['#c8201c', '#8e8a92', '#5d5a62', '#ffb52e'],
   chars: ['톱니', '너트', '철판', '볼트', '스프링', '계기판', '작은 톱니', '관', '톱니2', '너트2', '철판2', '볼트2', '스프링2', '전구', '작은 톱니2', '관2'],
   piece(x, ch, i) { // 로봇 부품 한 개. 무광 장난감처럼 위는 밝고 아래는 어둡게
@@ -24,5 +24,5 @@ const SKIN = {
     else if (k === '관') { round(40, 88, 176, 66, 14, alt ? RED : GREY); round(30, 74, 40, 94, 12, GREY); round(186, 74, 40, 94, 12, GREY); }
     else { const p = new Path2D(); p.arc(128, 122, 92, 0, 6.2832); solid(p, GREY); dot(128, 122, 66, k === '전구' ? '#ffcf4a' : '#1b8fe6'); dot(110, 100, 20, 'rgba(255,255,255,.65)'); if (k !== '전구') { x.strokeStyle = '#c9f3ff'; x.lineWidth = 9; x.lineCap = 'round'; x.beginPath(); x.arc(128, 122, 40, .4, 3.6); x.stroke(); } }
   },
-  dartArt: i => magnetArt(PENCILS[i]), dartSize: [230, 230], dartFlip: false, // 학생이 던지는 자석
+  way: 'bolt', dartSize: [235, 193], flash: '#d5f4ff', // 번개 구슬. 그림은 img/shot-색번호
 };

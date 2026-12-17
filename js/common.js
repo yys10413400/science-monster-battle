@@ -2,7 +2,7 @@
 const PEER_PREFIX = 'science-monster-', GAME = 'science'; // GAME: 다른 과목 방에 잘못 들어가지 않게 서로 확인해요
 // PeerJS에 들어 있던 무료 중계 서버가 없어져서(2026-12 확인) 주소 찾기 서버만 써요. 기기끼리 바로 이어져야 해요
 const NET = { config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] } };
-const PENCILS = ['#F0301A', '#2F86FF', '#FFB800', '#1FB573', '#9257F0', '#FF6BA6', '#12B5CC', '#BD6A2C']; // 자석 색
+const PENCILS = ['#F0301A', '#2F86FF', '#FFB800', '#1FB573', '#9257F0', '#FF6BA6', '#12B5CC', '#BD6A2C']; // 번개 구슬 색
 const COLOR_NAMES = ['빨간', '파란', '노란', '초록', '보라', '분홍', '청록', '갈'];
 const LEVELS = { 1: { grade: '1~2학년', how: '바른 말 고르기', sec: 35 }, 2: { grade: '3~4학년', how: '틀린 말 찾고 고르기', sec: 45 }, 3: { grade: '5~6학년', how: '틀린 말 찾고 넷 중에 고르기', sec: 55 } };
 
@@ -21,10 +21,8 @@ const mark = (q, x, tag, before = '') => esc(q.s.slice(0, q.at)) + before + `<${
 // 문장을 어절로 나누고, 틀린 말과 겹치는 어절에 표시해요
 const words = q => [...q.s.matchAll(/\S+/g)].map(m => ({ t: m[0], hit: m.index < q.at + q.w.length && m.index + m[0].length > q.at }));
 
-/* ---------- 학생이 던지는 자석 ---------- */
-const MAGNET = 'M166 42H96A58 58 0 0 0 96 158H166V116H96A16 16 0 0 1 96 84H166Z';
-const magnetArt = color => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400"><path d="${MAGNET}" fill="#0a0a0c" stroke="#0a0a0c" stroke-width="18" stroke-linejoin="round"/><path d="${MAGNET}" fill="${color}"/><path d="M136 42H166V84H136ZM136 116H166V158H136Z" fill="#dfe3e8"/><path d="M136 72H166V84H136ZM136 146H166V158H136Z" fill="#9aa3ad"/><path d="M122 55H98A45 45 0 0 0 54 92" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="9" stroke-linecap="round"/></svg>`);
-const magnet = (i, cls = '') => `<img class="magnet ${cls}" src="${magnetArt(PENCILS[i])}" alt="">`; // 오른쪽을 보고 있어요
+// 학생 무기 그림: 날아갈 때(오른쪽을 봐요), 세워 둘 때
+const shotArt = i => `img/shot-${i}.webp`, weapon = (i, cls = '') => `<img class="weapon ${cls}" src="img/stand-${i}.webp" alt="">`;
 
 async function keepAwake() {
   const on = async () => { try { if (document.visibilityState === 'visible') await navigator.wakeLock?.request('screen'); } catch { } };

@@ -44,7 +44,7 @@ h1, h2 { font-weight: 900; line-height: 1.2; text-wrap: balance; }
 .lv [aria-checked=true] { background: var(--ink); color: var(--coal); }
 .lv [aria-checked=true] span { color: #465361; }
 #kids { flex: 1; min-height: 0; display: flex; flex-wrap: wrap; align-content: flex-end; gap: .2cqw .45cqw; overflow: hidden; }
-#kids .magnet { width: 3.5cqw; height: 3.5cqw; } #kids:has(:nth-child(10)) .magnet { width: 2.5cqw; height: 2.5cqw; } #kids.many.many .magnet { width: 1.9cqw; height: 1.9cqw; }
+#kids .weapon { height: 3.9cqw; } #kids:has(:nth-child(10)) .weapon { height: 2cqw; } #kids.many.many .weapon { height: 1.3cqw; }
 .sheet .row { justify-content: space-between; } #who { font-size: 1.6cqw; }
 .sheet .go { padding: 1cqw; font-size: 2.6cqw; }
 .sheet .text { font-size: 1.5cqw; align-self: flex-start; padding: .2cqw 0; white-space: nowrap; }
@@ -105,7 +105,7 @@ dialog .go { padding: .7em 1.4em; }
 .howto > div { padding: 2cqw 3.4cqw; } .howto h2 { font: 400 4.6cqw/1.1 var(--logo); }
 .howto ol { list-style: none; padding: 0; margin: 2cqw 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.8cqw; }
 .howto .pic { height: 13cqw; display: flex; align-items: flex-end; justify-content: center; gap: .9cqw; overflow: hidden; background: #A3AEBA; border-radius: .8cqw; }
-.howto .pic img:not(.magnet) { width: 100%; height: 100%; object-fit: contain; } .howto .pic:has(.magnet) { flex-wrap: wrap; align-content: center; } .howto .pic .magnet { width: 5.4cqw; height: 5.4cqw; }
+.howto .pic img:not(.weapon) { width: 100%; height: 100%; object-fit: contain; } .howto .pic:has(.weapon) { flex-wrap: wrap; align-content: center; } .howto .weapon { width: 6cqw; }
 .howto h3 { font-weight: 900; font-size: 2.3cqw; margin: 1cqw 0 .5cqw; } .howto li p { font-size: max(13px, 2cqw); line-height: 1.4; }
 .howto .tip { font-size: max(13px, 1.5cqw); line-height: 1.6; padding-left: 1.2em; color: var(--dim); } .howto .go { margin-top: 1.8cqw; font-size: max(15px, 2cqw); }
 .list[open] { width: min(52em, 94vw); display: flex; flex-direction: column; gap: .7em; }
@@ -115,7 +115,7 @@ dialog .go { padding: .7em 1.4em; }
 .list input { width: 1.2em; height: 1.2em; accent-color: var(--gold); }
 .list .row { justify-content: space-between; }
 
-/* ---------- 학생 화면: 화면 전체가 내 연필 색. 검은 것은 누르는 것 ---------- */
+/* ---------- 학생 화면: 왼쪽은 문제, 오른쪽은 누르는 곳 ---------- */
 .student { --bg: #1f262f; --l: #2b3541; --b: #36414e; --k2: #465361; --t: #eee9dd; --s: #b4bcc6; --y: #f2c14e; --yt: #f9d684; --sl: #7e8a98; --c: var(--s); min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; font-size: 1.15rem; background: var(--bg); color: var(--t); overscroll-behavior: none; }
 .student :focus-visible { outline-color: var(--t); }
 .student::before { content: ''; position: fixed; inset: 0 0 auto; height: 8px; background: var(--s); transform-origin: left; transform: scaleX(var(--k, 1)); visibility: hidden; z-index: 4; }
@@ -147,20 +147,25 @@ dialog .go { padding: .7em 1.4em; }
 /* 기다릴 때와 장전할 때: 오른쪽에 내 것이 있어요 */
 .bay .r, .tapping .r, .prize .r { background: var(--sl); padding: 0; overflow: hidden; display: grid; place-items: center; }
 .bay .sub, .prize .sub { margin-top: .9rem; font-size: 1.25rem; }
-.mine { position: absolute; left: 50%; bottom: 10%; width: min(34vw, 46vh); height: min(34vw, 46vh); transform: translate(-50%, calc(52% + var(--d, 0px))) rotate(-90deg); transition: transform .35s cubic-bezier(.2, 1.5, .4, 1); }
-.loaded .mine { transform: translate(-50%, -10%) rotate(-90deg); } .fire .mine { transform: translate(-50%, -130vh) rotate(-90deg); transition: transform .5s cubic-bezier(.6, -.25, .8, .6); }
-.drag .mine { transition: none; }
+.bay .r, .tapping .r { container-type: size; }
+.mine { position: absolute; left: 50%; top: 50%; width: 80cqw; height: 56cqh; object-fit: contain; transform: translate(-50%, calc(-50% + 64cqh)); transition: transform .35s cubic-bezier(.2, 1.5, .4, 1), opacity .15s; }
+.ready .mine { transform: translate(-50%, -50%) scale(.6); opacity: 0; } .loaded .mine { transform: translate(-50%, -50%); } .fire .mine { transform: translate(-50%, calc(-50% - 130cqh)); transition: transform .5s cubic-bezier(.6, -.25, .8, .6); }
 .pull { position: absolute; inset: 0; width: 100%; border: 0; background: none; z-index: 2; touch-action: none; user-select: none; -webkit-user-select: none; }
-.arrow { position: absolute; left: 14%; bottom: 14%; width: 3.6rem; fill: none; stroke: var(--bg); stroke-width: 7; animation: up 1s infinite ease-in-out; visibility: hidden; } .ready .arrow { visibility: visible; }
-@keyframes up { 50% { transform: translateY(-1.4rem); } }
-/* 뿅망치: 화면 전체가 단추. 세 칸이 다 차면 다 컸어요 */
+/* 장전 동작. 게임마다 js/hands.js가 그려요 */
+.play { position: absolute; inset: 4%; width: 92%; height: 92%; overflow: visible; transition: opacity .25s; } .loaded .play { opacity: 0; }
+.go path, .spin path { fill: none; stroke: var(--y); stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; } .go { animation: blink 1s infinite ease-in-out; } @keyframes blink { 50% { opacity: .35; } }
+.rail, .full { fill: none; stroke: rgba(31, 38, 47, .28); stroke-width: 20; } .full { stroke: var(--y); } .globe { transform-origin: 200px 200px; } .spark { fill: none; stroke: #f4feff; stroke-width: 4; stroke-linejoin: round; } .spark.b { stroke: rgba(57, 198, 255, .75); stroke-width: 11; }
+.spin { transform-origin: 200px 200px; animation: spin 2.2s infinite linear; } .on .spin { visibility: hidden; } @keyframes spin { to { transform: rotate(360deg); } }
+/* 뿅망치: 세 칸이 다 차면 다 컸어요 */
 .bar { display: grid; gap: .55rem; margin-top: 1.5rem; } .bar i { height: 1.15rem; border-radius: 1rem; background: var(--k2); overflow: hidden; } .bar i::before { content: ''; display: block; height: 100%; border-radius: 1rem; background: var(--y); transform: translateX(calc((var(--k, 0) - 1) * 100%)); transition: transform .3s; }
-.ham { width: min(88%, 70vh); transform: scale(var(--s2, .6)); transition: transform .25s cubic-bezier(.2, 1.6, .4, 1), rotate .08s; } .a .ham { rotate: -8deg; } .b .ham { rotate: 8deg; }
+.ham { min-height: 0; max-width: 100%; height: 100%; object-fit: contain; transform: scale(var(--s2, .6)); transition: transform .25s cubic-bezier(.2, 1.6, .4, 1), rotate .08s; } .a .ham { rotate: -8deg; } .b .ham { rotate: 8deg; }
+.tapping .r { padding: 1.2rem; gap: 1rem; grid-template: 100% / minmax(0, 1fr) 36%; justify-items: center; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pump { border: 0; background: none; width: 100%; height: 100%; min-height: 0; touch-action: none; } .pump svg { width: 100%; height: 100%; overflow: visible; } .dir { fill: none; stroke: var(--bg); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; transform-origin: 100px 89px; transition: transform .12s; } .pump.lift .dir { transform: rotate(180deg); }
 .gift { font: 400 calc(11rem / (var(--n, 1) + .25))/1 var(--logo); width: 13rem; height: 13rem; border-radius: .55rem; display: grid; place-items: center; background: var(--bg); color: var(--t); animation: drop .6s both cubic-bezier(.3, 1.5, .5, 1); }
 @keyframes drop { from { transform: translateY(-80vh) rotate(-50deg); } }
 @media (orientation: portrait) {
   #app { grid-template: auto 1fr / 1fr; } .l, .r { padding: 1.8rem; } .r { padding-bottom: calc(1.6rem + env(safe-area-inset-bottom)); }
-  .sent, .l h1 { margin-top: .7rem; font-size: min(2.3rem, calc(19rem / var(--w, 1))); } .r { --used: 23rem; } .bay .l, .prize .l { min-height: 30vh; } .end { padding-top: .8rem; } .l .logo br { display: none; } .ham { width: min(74%, 44vh); }
+  .sent, .l h1 { margin-top: .7rem; font-size: min(2.3rem, calc(19rem / var(--w, 1))); } .r { --used: 23rem; } .bay .l, .prize .l { min-height: 30vh; } .end { padding-top: .8rem; } .l .logo br { display: none; }
 }
 @media (max-width: 559px) and (orientation: portrait) { .l, .r { padding: 1.3rem 1.2rem 1.2rem; } .l .logo { font-size: 2.6rem; } }
 @media (orientation: landscape) and (max-height: 640px) { .l, .r { padding-top: 1.3rem; padding-bottom: 1rem; } .opts { margin-top: .8rem; } .r { --used: 8.6rem; } }

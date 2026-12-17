@@ -90,7 +90,7 @@ function draw(v) {
   key = k; view = v; scrollTo(0, 0);
   const go = v.fire && armed; armed = false;
   if (go) fire(v.msg);
-  else if (v.v === 'wait') rest(v.msg, v.msg === '곧 시작해요' ? `내 자석은 ${COLOR_NAMES[color]}색이에요` : '');
+  else if (v.v === 'wait') rest(v.msg, v.msg === '곧 시작해요' ? `내 번개 구슬은 ${COLOR_NAMES[color]}색이에요` : '');
   else if (v.v === 'done') v.kind === 'ask' ? done(v.s, v.n) : rest('골랐어요', '큰 화면을 봐요');
   else if (v.v === 'q') question(v);
   else if (v.v === 'pick') pick(v);
@@ -103,27 +103,28 @@ function timer(v) {
   const end = Date.now() + v.ms, all = v.ms, f = () => b.style.setProperty('--k', Math.max(0, (end - Date.now()) / all));
   f(); timeT = setInterval(f, 250);
 }
-// 내 자석이 화면 아래에 꽂혀 있는 화면. 장전하면 올라오고, 선생님이 공격하면 위로 날아가요
-const bay = (a, b, cls = '', more = '') => { timer({}); two(`${label('내 자석')}<h1>${esc(a)}</h1><p class="sub" id="sub">${esc(b)}</p>`, `<svg class="arrow" viewBox="0 0 40 60" aria-hidden="true"><path d="M5 26 20 9l15 17M5 50l15-17 15 17"/></svg>${magnet(color, 'mine')}`, 'bay ' + cls, more); };
+// 내 번개 구슬이 화면 아래에 꽂혀 있는 화면. 장전하면 올라오고, 선생님이 공격하면 위로 날아가요
+const bay = (a, b, cls = '', more = '') => { timer({}); two(`${label('내 ' + HANDS.name)}<h1>${esc(a)}</h1><p class="sub" id="sub">${esc(b)}</p>`, weapon(color, 'mine'), 'bay ' + cls, more); };
 const rest = (a, b = '') => bay(a, b);
-let armed = false, loadedN = 0; // armed: 맞혀서 이번 공격에 내 자석이 날아가요
+let armed = false, loadedN = 0; // armed: 맞혀서 이번 공격에 내 번개 구슬이 날아가요
 const READY = ['장전 완료!', '선생님이 공격하면 날아가요'];
 function done(s, n) {
   armed = !!s;
   if (!s) return bay('다음 문제에서 또 도전해요', '바른 말은 큰 화면에서 같이 봐요');
   if (loadedN === n) return bay(...READY, 'loaded');
   // 답은 이미 보냈어요. 장전은 기다리는 동안 하는 손놀이라서 안 해도 공격에 들어가요
-  bay(s === 1 ? '정답!' : '고쳤어요!', '자석을 위로 밀어서 장전해요', 'ready', '<button class="pull" id="pull" aria-label="자석 장전하기"></button>');
-  const b = $('#pull'), p = $('.mine'); let y0 = null, d = 0;
-  const move = v => { d = v; p.style.setProperty('--d', d + 'px'); };
+  bay(s === 1 ? '정답!' : '고쳤어요!', HANDS.load, 'ready', `<button class="pull" id="pull" aria-label="${HANDS.aim}"></button>`);
+  $('.r').insertAdjacentHTML('beforeend', '<svg class="play" viewBox="0 0 400 400" aria-hidden="true"></svg>');
+  const b = $('#pull'), svg = $('.play'); let id = null;
   const lock = () => {
-    if (!b.isConnected) return; loadedN = n; b.remove(); p.style.removeProperty('--d');
+    if (!b.isConnected) return; loadedN = n; b.remove();
     app.className = 'bay loaded'; $('h1', app).textContent = READY[0]; $('#sub').textContent = READY[1]; navigator.vibrate?.([20, 40, 60]);
   };
-  b.onpointerdown = e => { y0 = e.clientY; b.setPointerCapture(e.pointerId); app.classList.add('drag'); };
-  b.onpointermove = e => { if (y0 !== null) move(Math.max(-innerHeight * .34, Math.min(20, e.clientY - y0))); };
-  b.onpointerup = b.onpointercancel = () => { if (y0 === null) return; y0 = null; app.classList.remove('drag'); d < -60 ? lock() : move(0); };
-  b.onclick = e => { if (!e.detail) lock(); }; // 키보드나 화면 읽기 기능으로 누를 때
+  const move = HANDS.charge(svg, n, lock), at = (e, how) => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); move(p.x, p.y, how); };
+  b.onpointerdown = e => { if (id !== null) return; id = e.pointerId; b.setPointerCapture(id); at(e, 'down'); };
+  b.onpointermove = e => { if (e.pointerId === id) at(e, 'move'); };
+  b.onpointerup = b.onpointercancel = e => { if (e.pointerId === id) { id = null; at(e, 'up'); } };
+  b.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); lock(); } }; b.onclick = e => { if (!e.detail) lock(); }; // 키보드나 화면 읽기 기능으로 누를 때
 }
 const fire = t => { bay('발사!', t, 'loaded'); void app.offsetWidth; app.classList.add('fire'); navigator.vibrate?.(80); };
 const note = t => { const n = $('#note'); n.textContent = t; n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); };
@@ -172,7 +173,7 @@ function judge(v) {
   $$('.opt').forEach((b, i) => b.onclick = () => { if (send({ t: 'judge', n: v.n, ok: i === 0 })) { key = ''; rest('골랐어요', '큰 화면을 봐요'); } });
 }
 
-/* ---------- 뿅망치: 마구 누르기 ---------- */
+/* ---------- 뿅망치: 게임마다 동작이 달라요(js/hands.js) ---------- */
 let tapN = 0, tapC = 0, tapT, big = 0;
 // 반 전체가 키운 만큼. 선생님 화면이 알려 줘요
 function grow(k) {
@@ -183,10 +184,8 @@ function grow(k) {
 function tapping(v) {
   if (tapN !== v.n) { tapN = v.n; tapC = 0; big = 0; }
   const end = Date.now() + (v.ms || 0), left = () => Math.max(0, Math.ceil((end - Date.now()) / 1000));
-  two(`${label('뿅망치')}<h1>망치를<br>두드려요</h1><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub end" aria-live="off">지금 <span id="stage3">1</span>단계, <span id="secs">${left()}</span>초 남았어요</p>`, '<img class="ham" src="img/hammer.webp" alt="">', 'tapping', '<button class="pull" id="tap" aria-label="망치 두드리기"></button>');
-  const b = $('#tap'), hit = () => { if (view !== v) return; tapC++; app.classList.toggle('a', tapC % 2); app.classList.toggle('b', !(tapC % 2)); navigator.vibrate?.(12); };
-  b.onpointerdown = e => { e.preventDefault(); hit(); }; // 여러 손가락으로 눌러도 다 세요
-  b.onkeydown = e => { if (!e.repeat && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); hit(); } };
+  two(`${label('뿅망치')}<h1>${HANDS.tap}</h1><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><p class="sub end" aria-live="off">지금 <span id="stage3">1</span>단계, <span id="secs">${left()}</span>초 남았어요</p>`, '<img class="ham" src="img/mallet.webp" alt="">' + HANDS.pads, 'tapping');
+  let k = 0; HANDS.play(app, () => { if (view !== v) return; tapC = Math.round((tapC + HANDS.power) * 100) / 100; k++; app.classList.toggle('a', k % 2); app.classList.toggle('b', !(k % 2)); navigator.vibrate?.(12); });
   grow(big); clearInterval(tapT); let sent = 0;
   tapT = setInterval(() => { if (view !== v) return clearInterval(tapT); $('#secs').textContent = left(); if (tapC !== sent && send({ t: 'tap', n: v.n, c: tapC })) sent = tapC; }, conn?.relay ? 350 : 150);
 }
